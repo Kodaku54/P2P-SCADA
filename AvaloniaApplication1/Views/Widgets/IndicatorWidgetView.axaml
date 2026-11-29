@@ -4,25 +4,33 @@
              x:Class="AvaloniaApplication1.Views.Widgets.IndicatorWidgetView"
              x:DataType="widgets:IndicatorWidgetViewModel"
              Classes.stale="{Binding IsStale}">
-    <Viewbox Width="{Binding Width}" Height="{Binding Height}" Stretch="Uniform"
-             ToolTip.Tip="{Binding StatusText}"
-             ToolTip.Placement="Pointer"
-             ToolTip.HorizontalOffset="12"
-             ToolTip.VerticalOffset="18">
-        <Border Width="200" Height="120" Background="#2B2A4A" CornerRadius="10" Padding="12"
-                BorderBrush="{Binding StatusBrush}" BorderThickness="2">
-            <Grid RowDefinitions="Auto,*">
-                <TextBlock Text="{Binding Title}" FontSize="14" Foreground="#E0E0E0"
-                           HorizontalAlignment="Center" Margin="0,0,0,0" />
 
-                <StackPanel Grid.Row="1" Spacing="8"
-                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Ellipse Width="44" Height="44" Fill="{Binding StateBrush}"
-                             HorizontalAlignment="Center" />
-                    <TextBlock Text="{Binding StateText}" FontSize="20"
-                               Foreground="{Binding StateBrush}" HorizontalAlignment="Center" />
-                </StackPanel>
-            </Grid>
-        </Border>
-    </Viewbox>
+    <!-- Прозорий фон: увесь віджет можна хапати мишею, підказка з'являється над усією площею -->
+    <Panel Width="{Binding Width}" Height="{Binding Height}" Background="Transparent"
+           ToolTip.Tip="{Binding StatusText}"
+           ToolTip.Placement="Pointer"
+           ToolTip.HorizontalOffset="12"
+           ToolTip.VerticalOffset="18">
+
+        <!-- Усе нижче малюється в умовних одиницях (висота 120) і масштабується разом з віджетом -->
+        <Viewbox Stretch="Uniform">
+            <Border Width="{Binding DesignWidth}" Height="120"
+                    Background="#2B2A4A" CornerRadius="10" Padding="12" ClipToBounds="True"
+                    BorderBrush="{Binding StatusBrush}" BorderThickness="2">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock Text="{Binding Title}" FontSize="14" Foreground="#E0E0E0"
+                               HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                    <StackPanel Grid.Row="1" Spacing="8"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Ellipse Width="44" Height="44" Fill="{Binding StateBrush}"
+                                 HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding StateText}" FontSize="20"
+                                   Foreground="{Binding StateBrush}"
+                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Viewbox>
+    </Panel>
 </UserControl>
