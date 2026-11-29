@@ -111,35 +111,12 @@ public static class ConfigManager
     }
     
     
-
-    // Шаблон для першого запуску
+    // Шаблон для першого запуску: порожній дашборд, пристрої додаються з інтерфейсу
     private static AppConfig CreateDefault() => new()
     {
-        UseSimulator = true,
-        Devices = new List<DeviceConfig>
-        {
-            new()
-            {
-                Id = "rpi-lab-1", // замініть на Tailscale node ID вашої Pi
-                Name = "Лабораторія RPi 1",
-                Sensors = new List<SensorConfig>
-                {
-                    new() { Tag = "boiler_temp", Address = 0, DataType = "Float" },
-                    new() { Tag = "pressure",    Address = 2, DataType = "Float" }
-                }
-            }
-        },
         Dashboards = new List<DashboardConfig>
         {
-            new()
-            {
-                Title = "Лабораторія RPi 1",
-                Widgets = new List<WidgetConfig>
-                {
-                    new() { Type = "Chart", DeviceId = "rpi-lab-1", Sensor = "pressure",    Title = "Тиск",        Unit = "бар", X = 20,  Y = 20, MaxPoints = 50 },
-                    new() { Type = "Gauge", DeviceId = "rpi-lab-1", Sensor = "boiler_temp", Title = "Температура", Unit = "°C",  X = 450, Y = 20, Min = 0, Max = 100 }
-                }
-            }
+            new() { Title = "Головний" }
         }
     };
 }

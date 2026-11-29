@@ -25,35 +25,24 @@ public sealed class NetworkStatusService
 
     public TailscaleState State { get; private set; } = TailscaleState.Unknown;
 
-    // true, якщо замість справжнього Tailscale працює заглушка
-    public bool IsSimulated { get; private set; }
-
     // Короткий текст стану для інтерфейсу
-    public string StateText
+    public string StateText => State switch
     {
-        get
-        {
-            var text = State switch
-            {
-                TailscaleState.Running => "підключено",
-                TailscaleState.Starting => "підключення…",
-                TailscaleState.Stopped => "відключено",
-                TailscaleState.NeedsLogin => "потрібен вхід",
-                TailscaleState.DaemonStopped => "службу зупинено",
-                TailscaleState.NotInstalled => "не встановлено",
-                _ => "невідомо"
-            };
-            return IsSimulated ? text + " (симуляція)" : text;
-        }
-    }
+        TailscaleState.Running => "підключено",
+        TailscaleState.Starting => "підключення…",
+        TailscaleState.Stopped => "відключено",
+        TailscaleState.NeedsLogin => "потрібен вхід",
+        TailscaleState.DaemonStopped => "службу зупинено",
+        TailscaleState.NotInstalled => "не встановлено",
+        _ => "невідомо"
+    };
 
     public event Action? Changed;
 
-    public void Start(TimeSpan interval, bool simulate = false)
+    public void Start(TimeSpan interval)
     {
         if (_cts != null) return; // вже запущено
 
-        IsSimulated = simulate;
         _cts = new CancellationTokenSource();
         _ = PollAsync(interval, _cts.Token);
     }
@@ -67,7 +56,7 @@ public sealed class NetworkStatusService
     // Опитує негайно, не чекаючи наступного циклу (після запуску служби, підключення тощо)
     public async Task RefreshNowAsync()
     {
-        var status = IsSimulated ? SimulatedStatus() : await Tailscale.GetStatusAsync();
+        var status = await Tailscale.GetStatusAsync();
         Dispatcher.UIThread.Post(() => Apply(status));
     }
 
@@ -96,10 +85,4 @@ public sealed class NetworkStatusService
         Nodes = status.Nodes;
         Changed?.Invoke();
     }
-
-    private static TailscaleStatus SimulatedStatus() => new(TailscaleState.Running, new[]
-    {
-        new TailscaleNode("rpi-lab-1", "rpi-lab-1", "100.64.0.1", true, "linux"),
-        new TailscaleNode("rpi-lab-2", "rpi-lab-2", "100.64.0.2", false, "linux")
-    });
 }

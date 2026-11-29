@@ -19,7 +19,6 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     public ObservableCollection<DashboardViewModel> Dashboards { get; }
     private readonly AppConfig _config;
-    private readonly DataSimulator? _simulator;
     private readonly List<DashboardViewModel> _allDashboards;
     private DevicesViewModel? _devices;
     public NetworkIndicatorViewModel Network { get; } = new();
@@ -70,7 +69,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         if (dialogVm.Result is not { } dashboardConfig) return; // скасовано
 
-        var dashboard = DashboardFactory.CreateDashboard(_config, dashboardConfig, _simulator);
+        var dashboard = DashboardFactory.CreateDashboard(_config, dashboardConfig);
 
         _config.Dashboards.Add(dashboardConfig);
         ConfigManager.Save(_config);
@@ -121,22 +120,17 @@ public partial class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel()
     {
         _config = ConfigManager.Load();
-        _simulator = DashboardFactory.CreateSimulator(_config);
-        Dashboards = new ObservableCollection<DashboardViewModel>(DashboardFactory.Create(_config, _simulator));
+        Dashboards = new ObservableCollection<DashboardViewModel>(DashboardFactory.Create(_config));
 
         _allDashboards = new List<DashboardViewModel>();
         foreach (var dashboard in Dashboards)
             Track(dashboard);
 
-        // Справжні пристрої замість симулятора
-        if (!_config.UseSimulator)
-            DeviceManager.Default.Start(_config);
-
-        NetworkStatusService.Default.Start(TimeSpan.FromSeconds(5), simulate: _config.UseSimulator);
-
-        if (!_config.UseSimulator)
-            _ = Network.EnsureOnLaunchAsync();
+        DeviceManager.Default.Start(_config);
+        NetworkStatusService.Default.Start(TimeSpan.FromSeconds(5));
+        _ = Network.EnsureOnLaunchAsync();
     }
+    
     [RelayCommand]
     private void DetachDashboard(DashboardViewModel dashboardToDetach)
     {

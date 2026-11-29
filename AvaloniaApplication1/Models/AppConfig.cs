@@ -8,7 +8,6 @@ public class AppConfig
     public int Version { get; set; } = 1;
 
     // true: значення генерує DataSimulator (розробка без Pi)
-    public bool UseSimulator { get; set; }
 
     public List<DeviceConfig> Devices { get; set; } = new();
     public List<DashboardConfig> Dashboards { get; set; } = new();

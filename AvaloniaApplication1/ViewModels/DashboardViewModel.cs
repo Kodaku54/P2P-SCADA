@@ -19,7 +19,6 @@ namespace AvaloniaApplication1.ViewModels;
 public partial class DashboardViewModel : ViewModelBase
 {
     private readonly AppConfig _appConfig;
-    private readonly DataSimulator? _simulator;
 
     public DashboardConfig Config { get; }
     public ObservableCollection<WidgetViewModelBase> Widgets { get; }
@@ -36,10 +35,9 @@ public partial class DashboardViewModel : ViewModelBase
     public bool IsEmpty => Widgets.Count == 0;
 
     public DashboardViewModel(AppConfig appConfig, DashboardConfig config,
-        IEnumerable<WidgetViewModelBase> widgets, DataSimulator? simulator)
+        IEnumerable<WidgetViewModelBase> widgets)
     {
         _appConfig = appConfig;
-        _simulator = simulator;
         Config = config;
         BackgroundImage = LoadBitmap(config.BackgroundImage);
         Widgets = new ObservableCollection<WidgetViewModelBase>(widgets);
@@ -84,10 +82,6 @@ public partial class DashboardViewModel : ViewModelBase
         if (widget == null) return;
 
         Widgets.Add(widget);
-
-        // 3. У режимі симуляції новий тег одразу отримує дані
-        if (_simulator != null)
-            DashboardFactory.AddSimulatedSignal(_simulator, result.Widget);
     }
     // Створює заново віджети вводу цього датчика (їхній режим залежить від типу датчика)
     public void RebuildInputWidgetsOf(string deviceId, string sensor)

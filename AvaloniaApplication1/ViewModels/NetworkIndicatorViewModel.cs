@@ -74,12 +74,6 @@ public partial class NetworkIndicatorViewModel : ViewModelBase
         if (_isBusy) return;
 
         var net = NetworkStatusService.Default;
-        if (net.IsSimulated)
-        {
-            _lastError = "У режимі симулятора Tailscale недоступний";
-            Update();
-            return;
-        }
 
         _isBusy = true;
         _lastError = "";

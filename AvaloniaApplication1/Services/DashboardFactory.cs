@@ -13,10 +13,10 @@ public static class DashboardFactory
     // Єдине місце, де складається TagId: "{deviceId}/{sensorId}"
     public static string TagId(string deviceId, string sensor) => $"{deviceId}/{sensor}";
 
-    public static List<DashboardViewModel> Create(AppConfig config, DataSimulator? simulator) =>
-        config.Dashboards.Select(d => CreateDashboard(config, d, simulator)).ToList();
+    public static List<DashboardViewModel> Create(AppConfig config) =>
+        config.Dashboards.Select(d => CreateDashboard(config, d)).ToList();
 
-    public static DashboardViewModel CreateDashboard(AppConfig config, DashboardConfig dash, DataSimulator? simulator)
+    public static DashboardViewModel CreateDashboard(AppConfig config, DashboardConfig dash)
     {
         var widgets = new List<WidgetViewModelBase>();
         foreach (var w in dash.Widgets)
@@ -25,7 +25,7 @@ public static class DashboardFactory
             if (widget != null) widgets.Add(widget);
         }
 
-        return new DashboardViewModel(config, dash, widgets, simulator);
+        return new DashboardViewModel(config, dash, widgets);
     }
 
     public static WidgetViewModelBase? CreateWidget(AppConfig config, WidgetConfig w)
@@ -86,32 +86,5 @@ public static class DashboardFactory
                 Debug.WriteLine($"[Config] Невідомий тип віджета '{w.Type}', пропущено");
                 return null;
         }
-    }
-
-    // Симулятор для всіх віджетів із конфігу
-    public static DataSimulator? CreateSimulator(AppConfig config)
-    {
-        if (!config.UseSimulator) return null;
-
-        var simulator = new DataSimulator(500);
-        foreach (var w in config.Dashboards.SelectMany(d => d.Widgets))
-            AddSimulatedSignal(simulator, w);
-
-        return simulator;
-    }
-
-    // Підключає тег віджета до симулятора (діапазон з Min/Max, для графіка 0..100)
-    public static void AddSimulatedSignal(DataSimulator simulator, WidgetConfig w)
-    {
-        if (string.IsNullOrWhiteSpace(w.DeviceId)) return;
-
-        var tagId = TagId(w.DeviceId, w.Sensor);
-
-        // Стабільний "випадковий" період, щоб різні сигнали не рухались синхронно
-        var hash = 0;
-        foreach (var c in tagId) hash += c;
-
-        var isIndicator = w.Type.Equals("Indicator", StringComparison.OrdinalIgnoreCase);
-        simulator.Add(tagId, w.Min ?? 0, isIndicator ? 1 : (w.Max ?? 100), periodSeconds: 15 + hash % 15);
     }
 }
