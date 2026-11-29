@@ -31,8 +31,10 @@ public partial class InputWidgetViewModel : WidgetViewModelBase
     public bool IsButton => Mode == InputMode.Button;
     public bool IsNumeric => Mode != InputMode.Button;
     
-    public override double MinWidgetWidth => IsButton ? 100 : 200;
-    public override double MinWidgetHeight => IsButton ? 60 : 90;
+    public override double MinWidgetWidth => IsButton ? 50 : 100;
+    public override double MinWidgetHeight => IsButton ? 30 : 45;
+    
+    public double DesignWidth => Math.Max(IsButton ? 100 : 230, 100 * Width / Math.Max(1, Height));
 
     [ObservableProperty] private string _inputText = "";
     [ObservableProperty] private string _currentText = "—";
@@ -79,6 +81,10 @@ public partial class InputWidgetViewModel : WidgetViewModelBase
         {
             if (e.PropertyName == nameof(IsStale))
                 ApplyCommand.NotifyCanExecuteChanged();
+
+            // Розмір віджета змінився: перерахувати ширину картки
+            if (e.PropertyName is nameof(Width) or nameof(Height))
+                OnPropertyChanged(nameof(DesignWidth));
         };
     }
 

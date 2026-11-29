@@ -5,8 +5,8 @@
              x:DataType="widgets:InputWidgetViewModel"
              Classes.stale="{Binding IsStale}">
 
-    <!-- Розмір віджета задає користувач; вміст розтягується під нього -->
-    <Panel Width="{Binding Width}" Height="{Binding Height}"
+    <!-- Прозорий фон: увесь віджет можна хапати мишею в режимі редагування -->
+    <Panel Width="{Binding Width}" Height="{Binding Height}" Background="Transparent"
            ToolTip.Tip="{Binding StatusText}"
            ToolTip.Placement="Pointer"
            ToolTip.HorizontalOffset="12"
@@ -19,37 +19,42 @@
             </MultiBinding>
         </ToolTip.IsOpen>
 
-        <!-- Датчик Bool: кнопка на всю картку -->
-        <Border IsVisible="{Binding IsButton}"
-                Background="#2B2A4A" CornerRadius="10" Padding="12" ClipToBounds="True"
-                BorderBrush="{Binding StatusBrush}" BorderThickness="2">
-            <Button Content="{Binding Title}" Command="{Binding ApplyCommand}"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                    FontSize="18" />
-        </Border>
+        <!-- Усе нижче малюється в умовних одиницях (висота 100) і масштабується разом з віджетом -->
+        <Viewbox Stretch="Uniform">
+            <Border Width="{Binding DesignWidth}" Height="100"
+                    Background="#2B2A4A" CornerRadius="10" Padding="10" ClipToBounds="True"
+                    BorderBrush="{Binding StatusBrush}" BorderThickness="2">
+                <Panel>
 
-        <!-- Числові датчики: поле вводу розтягується по ширині -->
-        <Border IsVisible="{Binding IsNumeric}"
-                Background="#2B2A4A" CornerRadius="10" Padding="12" ClipToBounds="True"
-                BorderBrush="{Binding StatusBrush}" BorderThickness="2">
-            <StackPanel Spacing="8" VerticalAlignment="Center">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentText}"
-                               FontSize="14" Foreground="#9FA8DA" Margin="8,0,0,0" />
-                    <TextBlock Text="{Binding Title}" FontSize="14" Foreground="#E0E0E0"
-                               TextTrimming="CharacterEllipsis" />
-                </DockPanel>
+                    <!-- Датчик Bool: кнопка на всю картку -->
+                    <Button IsVisible="{Binding IsButton}" Command="{Binding ApplyCommand}"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="28" TextTrimming="CharacterEllipsis" />
+                    </Button>
 
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                    <TextBox Text="{Binding InputText}">
-                        <TextBox.KeyBindings>
-                            <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}" />
-                        </TextBox.KeyBindings>
-                    </TextBox>
-                    <Button Grid.Column="1" Content="Записати" Command="{Binding ApplyCommand}" />
-                </Grid>
-            </StackPanel>
-        </Border>
+                    <!-- Числові датчики -->
+                    <StackPanel IsVisible="{Binding IsNumeric}" Spacing="10" VerticalAlignment="Center">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentText}"
+                                       FontSize="16" Foreground="#9FA8DA" Margin="8,0,0,0" />
+                            <TextBlock Text="{Binding Title}" FontSize="16" Foreground="#E0E0E0"
+                                       TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox Text="{Binding InputText}" FontSize="18">
+                                <TextBox.KeyBindings>
+                                    <KeyBinding Gesture="Enter" Command="{Binding ApplyCommand}" />
+                                </TextBox.KeyBindings>
+                            </TextBox>
+                            <Button Grid.Column="1" Content="Записати" FontSize="16"
+                                    Command="{Binding ApplyCommand}" />
+                        </Grid>
+                    </StackPanel>
+
+                </Panel>
+            </Border>
+        </Viewbox>
     </Panel>
 </UserControl>
