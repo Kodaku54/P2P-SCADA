@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -200,6 +201,24 @@ public partial class NetworkIndicatorViewModel : ViewModelBase
         finally
         {
             await EndBusyAsync();
+        }
+    }
+    
+    [RelayCommand]
+    private void OpenAdminConsole()
+    {
+        try
+        {
+            // UseShellExecute = true: Windows сама відкриє адресу в браузері за замовчуванням
+            Process.Start(new ProcessStartInfo("https://login.tailscale.com/admin/machines")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            _lastError = "Не вдалося відкрити браузер: " + ex.Message;
+            Update();
         }
     }
 

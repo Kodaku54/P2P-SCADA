@@ -21,7 +21,7 @@
 
                 <!-- Верхній рядок: лише дві кнопки, як було спочатку -->
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Button Content="Вікно логіну" Command="{Binding LoginCommand}"/>
+                    <!-- <Button Content="Вікно логіну" Command="{Binding LoginCommand}"/> -->
                     <Button Content="Пристрої та датчики" Command="{Binding GoToDevicesCommand}"/>
                     <Border BorderBrush="{Binding Network.StatusBrush}"
                             BorderThickness="2"
@@ -36,6 +36,8 @@
                                 <ContextMenu>
                                     <MenuItem Header="Оновити статус"
                                               Command="{Binding Network.RefreshCommand}"/>
+                                    <MenuItem Header="Панель керування"
+                                              Command="{Binding Network.OpenAdminConsoleCommand}"/>
                                     <MenuItem Header="Вийти з акаунту"
                                               Command="{Binding Network.LogoutCommand}"
                                               IsEnabled="{Binding Network.CanLogout}"/>
