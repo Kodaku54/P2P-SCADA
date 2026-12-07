@@ -239,4 +239,28 @@ public sealed class GatewayClient : IDisposable
             return ex.Message;
         }
     }
+    /// <summary>Час відповіді шлюзу (запит /health) у мс. null означає, що шлюз не відповів.</summary>
+    public async Task<int?> PingAsync()
+    {
+        var host = ResolveHost();
+        if (host == null) return null;
+
+        try
+        {
+            // Власний короткий таймаут: вимкнена Pi не повинна тримати запит 5 секунд (як у Http)
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+
+            var watch = Stopwatch.StartNew();
+            using var response = await Http.GetAsync(
+                $"http://{host}:{GatewayPort}/health", HttpCompletionOption.ResponseHeadersRead, cts.Token);
+            watch.Stop();
+
+            return response.IsSuccessStatusCode ? (int)watch.ElapsedMilliseconds : null;
+        }
+        catch (Exception)
+        {
+            // Таймаут, відмова з'єднання, немає мережі: для нас це все «немає відповіді»
+            return null;
+        }
+    }
 }

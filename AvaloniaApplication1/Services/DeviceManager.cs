@@ -51,4 +51,8 @@ public sealed class DeviceManager
         _clients.TryGetValue(deviceId, out var client)
             ? client.WriteAsync(tag, value)
             : Task.FromResult<string?>("Пристрій не підключено.");
+    public Task<int?> PingAsync(string deviceId) =>
+        _clients.TryGetValue(deviceId, out var client)
+            ? client.PingAsync()
+            : Task.FromResult<int?>(null);
 }

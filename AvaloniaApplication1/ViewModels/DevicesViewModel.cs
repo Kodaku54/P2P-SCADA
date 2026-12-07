@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 using AvaloniaApplication1.Models;
 using AvaloniaApplication1.Services;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using AvaloniaApplication1.Views;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MsBox.Avalonia;
 using MsBox.Avalonia.Enums;
@@ -24,7 +26,7 @@ public sealed class SensorRow
 }
 
 // Картка пристрою
-public sealed class DeviceRow
+public sealed partial class DeviceRow : ObservableObject
 {
     public required string Title { get; init; }
     public required string Subtitle { get; init; }
@@ -32,12 +34,19 @@ public sealed class DeviceRow
     public bool HasNoSensors => Sensors.Count == 0;
     public required DeviceConfig Device { get; init; }
     public decimal? UpdateRate { get; set; }   // мс; поле вводу, застосовується кнопкою
+
+    [ObservableProperty] private string _pingText = "—";
 }
 
 public sealed partial class DevicesViewModel : ViewModelBase
 {
     private readonly AppConfig _config;
     private readonly Func<IEnumerable<DashboardViewModel>> _getDashboards;
+    
+    private readonly DispatcherTimer _pingTimer = new() { Interval = TimeSpan.FromSeconds(3) };
+
+    // Останній пінг кожного пристрою за Id: Refresh() перебудовує рядки, і текст не повинен скидатися
+    private readonly Dictionary<string, string> _pingTexts = new();
 
     public ObservableCollection<DeviceRow> Devices { get; } = new();
     public bool IsEmpty => Devices.Count == 0;
@@ -49,6 +58,9 @@ public sealed partial class DevicesViewModel : ViewModelBase
 
         NetworkStatusService.Default.Changed += Refresh;
         Refresh();
+
+        _pingTimer.Tick += async (_, _) => await PingAllAsync();
+        _pingTimer.Start();
     }
 
     // Перебудовує список із конфігу (викликається і при відкритті сторінки)
@@ -68,7 +80,8 @@ public sealed partial class DevicesViewModel : ViewModelBase
                 Title = $"{mark} {name}",
                 Subtitle = $"{device.IpAddress}   ·   ID {device.Id}",
                 Device = device,
-                UpdateRate = device.UpdateRateMs
+                UpdateRate = device.UpdateRateMs,
+                PingText = _pingTexts.GetValueOrDefault(device.Id, "—")
             };
 
             foreach (var sensor in device.Sensors)
@@ -78,6 +91,23 @@ public sealed partial class DevicesViewModel : ViewModelBase
         }
 
         OnPropertyChanged(nameof(IsEmpty));
+    }
+    private async Task PingAllAsync()
+    {
+        // Копія списку: Refresh() може перебудувати Devices, поки ми чекаємо відповіді
+        var rows = Devices.ToList();
+
+        // Усі пристрої пінгуються одночасно, тож вимкнений не затримує решту
+        await Task.WhenAll(rows.Select(PingRowAsync));
+    }
+
+    private async Task PingRowAsync(DeviceRow row)
+    {
+        var ms = await DeviceManager.Default.PingAsync(row.Device.Id);
+
+        var text = ms is { } value ? $"{value} мс" : "немає відповіді";
+        _pingTexts[row.Device.Id] = text;
+        row.PingText = text;
     }
     
     [RelayCommand]

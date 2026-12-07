@@ -20,7 +20,10 @@
                             <StackPanel Spacing="6">
 
                                 <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.6" />
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.6" />
+                                    <TextBlock Text="{Binding PingText}" FontSize="12" Opacity="0.8" />
+                                </StackPanel>
                                 
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock Text="Частота опитування, мс" VerticalAlignment="Center" />
